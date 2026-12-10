@@ -94,4 +94,16 @@ for (const run of getAudioBenchmarks()) {
   }
 }
 
+const nextConfigSource = source('next.config.mjs');
+assert(
+  nextConfigSource.includes('www.neuraldrift.io') && nextConfigSource.includes('https://neuraldrift.io/:path*'),
+  'next.config.mjs must permanently redirect www.neuraldrift.io to https://neuraldrift.io/:path*'
+);
+for (const path of ['app/auth/layout.tsx', 'app/admin/layout.tsx', 'app/stash/layout.tsx']) {
+  assert(source(path).includes('robots: { index: false, follow: false }'), `${path} must set noindex, nofollow`);
+}
+for (const path of ['app/optimizer/fix-my-pc/page.tsx', 'app/optimizer/result/page.tsx']) {
+  assert(!/export\s+(const|async\s+function|function)\s+metadata\b/.test(source(path)), `${path} must not shadow layout metadata`);
+}
+
 console.log(`Indexability source policy: PASS (${urls.length} sitemap URLs, ${CATALOG.length} workflows, ${getIndexableGuides().length} indexable guides, ${TUTORIALS.length} tutorials)`);

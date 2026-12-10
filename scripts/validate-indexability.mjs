@@ -2,6 +2,8 @@
 // server is not on the default port. This deliberately checks rendered HTML,
 // not just Next metadata source.
 import assert from 'node:assert/strict';
+import http from 'node:http';
+import https from 'node:https';
 
 const base = (process.env.ND_BASE_URL || 'http://127.0.0.1:3005').replace(/\/$/, '');
 const canonicalOrigin = 'https://neuraldrift.io';
@@ -60,6 +62,35 @@ for (const [path, target] of [['/workflows/7', '/workflows/07'], ['/proof', '/pr
   const { response } = await request(path);
   assert([301, 302, 307, 308].includes(response.status), `${path} must redirect`);
   assert.equal(response.headers.get('location'), target, `${path} must redirect in one hop to its canonical target`);
+}
+
+function requestWithHost(path, hostHeader) {
+  const target = new URL(`${base}${path}`);
+  const client = target.protocol === 'https:' ? https : http;
+  return new Promise((resolve, reject) => {
+    const req = client.request(
+      target,
+      { method: 'GET', headers: { Host: hostHeader } },
+      (res) => {
+        res.resume();
+        resolve({ status: res.statusCode, headers: res.headers });
+      }
+    );
+    req.on('error', reject);
+    req.end();
+  });
+}
+
+for (const [path, target] of [['/', 'https://neuraldrift.io/'], ['/workflows', 'https://neuraldrift.io/workflows']]) {
+  const res = await requestWithHost(path, 'www.neuraldrift.io');
+  assert([301, 308].includes(res.status), `www.neuraldrift.io${path} must permanently redirect (got ${res.status})`);
+  assert.equal(new URL(res.headers.location).href, target, `www.neuraldrift.io${path} must redirect to ${target}`);
+}
+
+for (const path of ['/auth/login', '/stash', '/admin/upload-workflow']) {
+  const { response, body } = await request(path);
+  assert.equal(response.status, 200, `${path} must return 200`);
+  assert(robots(body).includes('noindex'), `${path} must emit noindex`);
 }
 
 const { response: sitemapResponse, body: sitemap } = await request('/sitemap.xml');
