@@ -1,10 +1,5 @@
 import Link from 'next/link'
 
-export const metadata = {
-  title: 'Fix My PC Optimizer | neuraldrift',
-  description: 'Learn how to optimize your PC and overcome VRAM limitations for AI workflows.'
-}
-
 export default function FixMyPcPage() {
   return (
     <main className="min-h-screen bg-transparent px-6 py-24">
