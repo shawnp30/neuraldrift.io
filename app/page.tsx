@@ -2,6 +2,9 @@ import Link from 'next/link';
 import { pageMeta } from '@/lib/seo';
 import { CATALOG, MEMORY_OPTIONS, hasCurrentRun, primaryCategory } from '@/lib/catalog';
 import { getGuides } from '@/lib/guides';
+import { COMMON_GPUS } from '@/lib/hardware/gpuData';
+import { MODEL_FILES } from '@/lib/modelFiles';
+import { websiteJsonLd } from '@/lib/structuredData';
 import WorkflowCard from '@/components/workflows/WorkflowCard';
 import { NewsletterSignup } from '@/components/newsletter/NewsletterSignup';
 
@@ -20,8 +23,12 @@ export default function HomePage() {
   const upscaling = ['21', '22'].map(id => CATALOG.find(w => w.id === id)!).filter(Boolean); // 21 (ESRGAN - tested), 22 (Real-ESRGAN Anime - tested)
   const video = ['15', '16', '18'].map(id => CATALOG.find(w => w.id === id)!).filter(Boolean); // 15 (AnimateDiff Walk - tested), 16 (AnimateDiff Particles - tested), 18 (AnimateDiff Rotation - tested)
   const audio = ['43'].map(id => CATALOG.find(w => w.id === id)!).filter(Boolean); // 43 (ACE Step 1.5 - tested)
+  const featuredGpuIds = ['rtx-5080', 'rtx-5090', 'rtx-4090', 'rtx-4070', 'rtx-4060', 'rtx-3060-12gb', 'rtx-3090', 'm4-max'];
+  const featuredGpus = featuredGpuIds.map(id => COMMON_GPUS.find(g => g.id === id)).filter((g): g is NonNullable<typeof g> => Boolean(g));
+  const topModelFiles = MODEL_FILES.slice(0, 6);
 
   return <div className="nd-site">
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd()) }} />
     {/* 1. Hero + GPU Finder */}
     <section className="nd-shell nd-hero">
       <div>
@@ -155,7 +162,45 @@ export default function HomePage() {
       <div className="nd-grid">{audio.map(w => <WorkflowCard key={w.id} workflow={w} />)}</div>
     </section>
 
-    {/* 5. Educational Content & First Run Guide */}
+    {/* 5. Check Your Specific GPU + Model File Directory */}
+    <section className="nd-shell nd-section">
+      <div className="nd-section-heading">
+        <div>
+          <p className="nd-eyebrow">GPU COMPATIBILITY GUIDES</p>
+          <h2>Check your specific GPU</h2>
+        </div>
+        <Link className="nd-text-link" href="/compatibility">Full GPU matrix →</Link>
+      </div>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: '0.85rem' }}>
+        {featuredGpus.map(gpu => (
+          <Link key={gpu.id} href={`/hardware/${gpu.id}`} className="nd-card nd-card-body" style={{ textDecoration: 'none', padding: '1rem 1.15rem' }}>
+            <strong style={{ color: '#f8fafc', display: 'block', fontSize: '0.95rem' }}>{gpu.shortName}</strong>
+            <span className="nd-subtle" style={{ fontSize: '0.8rem' }}>{gpu.vramGb}GB VRAM · {gpu.arch}</span>
+          </Link>
+        ))}
+      </div>
+    </section>
+
+    <section className="nd-shell nd-section">
+      <div className="nd-section-heading">
+        <div>
+          <p className="nd-eyebrow">COMFYUI MODEL FILE DIRECTORY</p>
+          <h2>Where does each model file go?</h2>
+        </div>
+        <Link className="nd-text-link" href="/files">All {MODEL_FILES.length} model files →</Link>
+      </div>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '0.85rem' }}>
+        {topModelFiles.map(file => (
+          <Link key={file.slug} href={`/files/${file.slug}`} className="nd-card nd-card-body" style={{ textDecoration: 'none', padding: '1rem 1.15rem' }}>
+            <strong style={{ color: '#f8fafc', display: 'block', fontSize: '0.9rem', wordBreak: 'break-word' }}>{file.file}</strong>
+            <code style={{ display: 'block', fontSize: '0.74rem', color: '#5eead4', marginTop: '0.35rem' }}>{file.dir}</code>
+            <span className="nd-subtle" style={{ fontSize: '0.76rem', marginTop: '0.3rem', display: 'block' }}>{file.workflowIds.length} workflows</span>
+          </Link>
+        ))}
+      </div>
+    </section>
+
+    {/* 6. Educational Content & First Run Guide */}
     <section className="nd-shell nd-section">
       <p className="nd-eyebrow">YOUR FIRST RUN</p>
       <h2>Choose. Set up. Create.</h2>

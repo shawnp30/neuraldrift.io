@@ -8,6 +8,10 @@ export const NEWSLETTER_SOURCES = [
   "workflow_detail",
   "lab",
   "newsletter",
+  "hardware",
+  "model_files",
+  "compatibility",
+  "packs",
   "unknown",
 ] as const;
 

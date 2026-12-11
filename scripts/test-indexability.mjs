@@ -9,6 +9,9 @@ import { CATALOG } from '../lib/catalog.ts';
 import { TUTORIALS } from '../lib/tutorials.ts';
 import { getIndexableGuides, INDEXABILITY_HOLD_GUIDES } from '../lib/guides.ts';
 import { SITE_URL } from '../lib/seo.ts';
+import { MODEL_FILES } from '../lib/modelFiles.ts';
+import { websiteJsonLd, modelFileJsonLd } from '../lib/structuredData.ts';
+import { getCloudGpuOptions, estimateCloudRunCost, getHardwareUpgradeLinks } from '../lib/monetization.ts';
 
 const root = process.cwd();
 const source = (path) => readFileSync(join(root, path), 'utf8');
@@ -105,5 +108,21 @@ for (const path of ['app/auth/layout.tsx', 'app/admin/layout.tsx', 'app/stash/la
 for (const path of ['app/optimizer/fix-my-pc/page.tsx', 'app/optimizer/result/page.tsx']) {
   assert(!/export\s+(const|async\s+function|function)\s+metadata\b/.test(source(path)), `${path} must not shadow layout metadata`);
 }
+
+assert(MODEL_FILES.length >= 40, 'MODEL_FILES directory must cover extracted workflow models');
+assert(urls.includes(`${SITE_URL}/files`), '/files must be in the sitemap');
+assert(urls.includes(`${SITE_URL}/files/${MODEL_FILES[0].slug}`), 'top model file page must be in the sitemap');
+assert(urls.includes(`${SITE_URL}/hardware/rtx-4060`), 'GPU compatibility hub /hardware/rtx-4060 must be in the sitemap');
+
+const siteLd = websiteJsonLd();
+assert.equal(siteLd['@context'], 'https://schema.org');
+const fileLd = modelFileJsonLd(MODEL_FILES[0]);
+assert.equal(fileLd['@graph'][1]['@type'], 'TechArticle');
+const cloudOpts = getCloudGpuOptions();
+assert.equal(cloudOpts.length, 3);
+const costEstimate = estimateCloudRunCost(36, 0.5);
+assert.equal(costEstimate.perRunUsd, 0.005);
+assert.equal(costEstimate.per100RunsUsd, 0.5);
+assert.equal(getHardwareUpgradeLinks('RTX 5080').length, 2);
 
 console.log(`Indexability source policy: PASS (${urls.length} sitemap URLs, ${CATALOG.length} workflows, ${getIndexableGuides().length} indexable guides, ${TUTORIALS.length} tutorials)`);

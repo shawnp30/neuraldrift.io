@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from "react";
 import { AudioWaveform, Music, BrainCircuit, Search, X } from "lucide-react";
 import Link from "next/link";
+import { COMMON_GPUS } from "@/lib/hardware/gpuData";
 
 
 // ─────────────────────────────────────────────────────────────────
@@ -11,14 +12,18 @@ import Link from "next/link";
 const PRIMARY_LINKS = [
   { label: "Workflows", href: "/workflows" },
   { label: "Compatibility", href: "/compatibility" },
+  { label: "Model Files", href: "/files" },
   { label: "Guides", href: "/guides" },
   { label: "Lab", href: "/lab" },
 ];
 
-// Searchable pages — includes secondary pages so search still finds them
+// Searchable pages — includes secondary pages and GPU guides so search still finds them
 const SEARCHABLE_PAGES = [
   { name: "Workflows", href: "/workflows", desc: "Browse ComfyUI workflow catalog" },
   { name: "Compatibility", href: "/compatibility", desc: "GPU compatibility evidence" },
+  { name: "Model File Paths", href: "/files", desc: "Exact ComfyUI folders & CLI download commands" },
+  { name: "VRAM Calculator", href: "/tools/vram-calculator", desc: "Estimate model VRAM & recommended launch flags" },
+  { name: "Builder Tools", href: "/tools", desc: "VRAM calculator, caption generator, model files" },
   { name: "Guides", href: "/guides", desc: "Setup and troubleshooting guides" },
   { name: "Installation Guide", href: "/guides/installation", desc: "Install ComfyUI step by step" },
   { name: "Model Folders", href: "/guides/model-folders", desc: "Where to place model files" },
@@ -35,7 +40,13 @@ const SEARCHABLE_PAGES = [
   { name: "Model Library", href: "/models", desc: "Browse available models" },
   { name: "Datasets", href: "/datasets", desc: "Community training data" },
   { name: "NeuralDrift Weekly", href: "/newsletter", desc: "The weekly execution-tested newsletter" },
+  { name: "About & Sponsorships", href: "/about", desc: "Verification standards, disclosures, and sponsorships" },
   { name: "FastH3 8-Step V2", href: "/lab/fasth3-8-step-v2", desc: "MiniMax H3 distilled video+audio model — tracked, not yet tested" },
+  ...COMMON_GPUS.filter((g) => g.id !== "rtx-5080").map((g) => ({
+    name: `${g.shortName} (${g.vramGb}GB) ComfyUI Guide`,
+    href: `/hardware/${g.id}`,
+    desc: `${g.arch} · ${g.vramGb}GB VRAM compatibility & fitting workflows`,
+  })),
 ];
 
 // ─────────────────────────────────────────────────────────────────
@@ -276,7 +287,7 @@ export default function Navbar() {
                 {searchQuery && (
                   <div className="absolute top-full mt-2 w-full bg-[#111113] border border-[#2a2a30] rounded-xl shadow-[0_20px_60px_rgba(0,0,0,0.8)] overflow-hidden py-2 max-h-80 overflow-y-auto">
                     {searchResults.length > 0 ? (
-                      searchResults.map((res) => (
+                      searchResults.slice(0, 8).map((res) => (
                         <Link
                           key={res.href}
                           href={res.href}
@@ -292,9 +303,19 @@ export default function Navbar() {
                       ))
                     ) : (
                       <div className="px-4 py-4 text-center text-[#8888a0] text-xs font-mono">
-                        No results found
+                        No direct page match
                       </div>
                     )}
+                    <Link
+                      href={`/workflows?q=${encodeURIComponent(searchQuery)}`}
+                      onClick={() => {
+                        setSearchOpen(false);
+                        setSearchQuery("");
+                      }}
+                      className="block px-4 py-2.5 border-t border-[#2a2a30] text-[11px] font-mono text-[#5eead4] hover:bg-white/5"
+                    >
+                      Search workflow catalog for &ldquo;{searchQuery}&rdquo; →
+                    </Link>
                   </div>
                 )}
               </div>
@@ -374,7 +395,7 @@ export default function Navbar() {
             {searchQuery && (
               <div className="absolute top-full mt-2 w-full bg-[#111113] border border-[#2a2a30] rounded-xl shadow-xl overflow-hidden py-2 z-10 max-h-64 overflow-y-auto">
                 {searchResults.length > 0 ? (
-                  searchResults.map((res) => (
+                  searchResults.slice(0, 8).map((res) => (
                     <Link
                       key={res.href}
                       href={res.href}
@@ -390,9 +411,19 @@ export default function Navbar() {
                   ))
                 ) : (
                   <div className="px-4 py-4 text-center text-[#8888a0] text-xs font-mono">
-                    No results found
+                    No direct page match
                   </div>
                 )}
+                <Link
+                  href={`/workflows?q=${encodeURIComponent(searchQuery)}`}
+                  onClick={() => {
+                    setMobileOpen(false);
+                    setSearchQuery("");
+                  }}
+                  className="block px-4 py-2.5 border-t border-[#2a2a30] text-[11px] font-mono text-[#5eead4] hover:bg-white/5"
+                >
+                  Search workflow catalog for &ldquo;{searchQuery}&rdquo; →
+                </Link>
               </div>
             )}
           </div>

@@ -11,6 +11,7 @@ import remarkGfm from "remark-gfm";
 import { getRelatedGuides, getRelatedTutorials, getRelatedWorkflows } from "@/lib/relationships";
 import { NewsletterSignup } from "@/components/newsletter/NewsletterSignup";
 import { isIndexableGuide } from "@/lib/guides";
+import { guideJsonLd } from "@/lib/structuredData";
 
 interface Props {
   params: { slug: string };
@@ -220,9 +221,19 @@ export default async function GuidePage({ params }: Props) {
   const currentIndex = allFiles.indexOf(`${slug}.mdx`);
   const prevSlug = currentIndex > 0 ? allFiles[currentIndex - 1].replace(".mdx", "") : null;
   const nextSlug = currentIndex < allFiles.length - 1 ? allFiles[currentIndex + 1].replace(".mdx", "") : null;
+  const structuredData = guideJsonLd(
+    frontmatter.title,
+    frontmatter.description,
+    slug,
+    frontmatter.publishedAt
+  );
 
   return (
     <div className="bg-transparent min-h-screen text-[#e8e8f0] selection:bg-transparent/30 selection:text-white">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+      />
       
 
       <style dangerouslySetInnerHTML={{ __html: `
@@ -353,12 +364,15 @@ export default async function GuidePage({ params }: Props) {
               <div className="mt-12 pt-8 border-t border-[#2a2a30]">
                 <p className="font-mono text-[10px] text-[#8888a0] tracking-widest uppercase mb-4">Quick Actions</p>
                 <div className="space-y-3">
-                  <a href="#" className="flex items-center gap-2 text-xs text-[#8888a0] hover:text-[#22d3ee] transition-colors">
-                    <span className="text-[#22d3ee]">☇</span> Download Workflow
-                  </a>
-                  <a href="#" className="flex items-center gap-2 text-xs text-[#8888a0] hover:text-[#4ade80] transition-colors">
-                    <span className="text-[#4ade80]">↑</span> Share Guide
-                  </a>
+                  <Link href="/workflows" className="flex items-center gap-2 text-xs text-[#8888a0] hover:text-[#22d3ee] transition-colors">
+                    <span className="text-[#22d3ee]">→</span> Browse ComfyUI Workflows
+                  </Link>
+                  <Link href="/compatibility" className="flex items-center gap-2 text-xs text-[#8888a0] hover:text-[#4ade80] transition-colors">
+                    <span className="text-[#4ade80]">→</span> Check GPU Compatibility
+                  </Link>
+                  <Link href="/files" className="flex items-center gap-2 text-xs text-[#8888a0] hover:text-[#5eead4] transition-colors">
+                    <span className="text-[#5eead4]">→</span> Model File Folder Paths
+                  </Link>
                 </div>
               </div>
             </div>

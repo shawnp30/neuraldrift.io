@@ -12,6 +12,7 @@ import {
   Info
 } from "lucide-react";
 import Link from "next/link";
+import { CloudGpuFallback } from "@/components/monetization/CloudGpuFallback";
 
 // --- DATA DEFINITIONS ---
 
@@ -235,33 +236,49 @@ export default function VRAMCalculatorPage() {
           </div>
         </div>
 
+        {/* ACTIONABLE LINKS + CLOUD FALLBACK */}
+        {(result.status === "red" || result.status === "yellow") && (
+          <div className="mb-10">
+            <CloudGpuFallback
+              workflowTitle={model.name}
+              requiredVramGb={Math.ceil(model.vramNeeded)}
+              selectedVramGb={gpu.vram}
+              placement="vram_calculator"
+            />
+          </div>
+        )}
+
+        <div className="mb-10 flex flex-wrap gap-4">
+          <Link
+            href={`/workflows?vram=${gpu.vram}`}
+            className="inline-flex items-center gap-2 rounded-xl border border-[#2a2a30] bg-[#111113] px-5 py-3 text-xs font-mono uppercase tracking-wider text-white hover:border-[#7c6af7]"
+          >
+            Browse workflows fitting {gpu.vram}GB VRAM →
+          </Link>
+          <Link
+            href="/compatibility"
+            className="inline-flex items-center gap-2 rounded-xl border border-[#2a2a30] bg-[#111113] px-5 py-3 text-xs font-mono uppercase tracking-wider text-[#5eead4] hover:border-[#5eead4]"
+          >
+            Open full GPU compatibility matrix →
+          </Link>
+        </div>
+
         {/* COMPUTEATLAS PARTNER CARD */}
         <div className="bg-gradient-to-br from-[#7c6af7]/20 via-[#111113] to-[#111113] border border-[#7c6af7]/20 p-10 rounded-[2.5rem] flex flex-col md:flex-row items-center justify-between gap-8">
           <div>
             <h3 className="font-syne text-2xl font-bold text-white mb-2">Need a GPU upgrade?</h3>
-            <p className="text-[#8888a0] max-w-sm mb-0">ComputeAtlas.ai finds the best real-world deals for local AI workstation builds.</p>
+            <p className="text-[#8888a0] max-w-sm mb-0">ComputeAtlas.ai compares local AI workstation builds and GPU VRAM tiers.</p>
           </div>
           <a 
-            href="https://computeatlas.ai" 
+            href="https://www.computeatlas.ai/recommended-builds" 
             target="_blank" 
             rel="noopener noreferrer" 
             className="group flex items-center gap-3 bg-[#7c6af7] text-white px-8 py-4 rounded-2xl font-bold text-sm hover:translate-y-[-2px] hover:shadow-[0_10px_30px_rgba(124,106,247,0.4)] transition-all uppercase tracking-widest"
           >
-            Find Deals <ExternalLink className="w-4 h-4 transition-transform group-hover:rotate-45" />
+            Compare Builds <ExternalLink className="w-4 h-4 transition-transform group-hover:rotate-45" />
           </a>
         </div>
       </div>
-
-      <style dangerouslySetInnerHTML={{ __html: `
-        @import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@300;400;500;600;700&family=Syne:wght@800;Black&display=swap');
-        :root {
-          --font-fira: 'Fira Code', monospace;
-          --font-syne: 'Syne', sans-serif;
-        }
-        body { font-family: var(--font-fira); }
-        .font-syne { font-family: var(--font-syne) !important; }
-        .font-mono { font-family: var(--font-fira) !important; }
-      `}} />
     </main>
   );
 }

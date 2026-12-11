@@ -7,6 +7,8 @@ import { getNewsletterIssues } from '@/lib/newsletterIssues';
 import { TRACKED_MODELS } from '@/lib/emergingModels';
 import { getAllBenchmarks } from '@/lib/benchmarks/registry';
 import { isInvalidated } from '@/lib/benchmarks/errata';
+import { COMMON_GPUS } from '@/lib/hardware/gpuData';
+import { MODEL_FILES } from '@/lib/modelFiles';
 
 // Static, canonical public pages (each carries its own pageMeta()-based canonical/OG
 // metadata). Intentionally NOT included, with reasons:
@@ -29,6 +31,7 @@ const STATIC_PATHS = [
   '/compatibility',
   '/hardware',
   '/hardware/rtx-5080',
+  '/files',
   '/gpu-guide',
   '/tools',
   '/tools/vram-calculator',
@@ -73,6 +76,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       lastModified: issue.publishedAt,
     })),
     ...TRACKED_MODELS.map((model) => ({ url: `${SITE_URL}/lab/${model.slug}` })),
+    ...COMMON_GPUS.filter((gpu) => gpu.id !== 'rtx-5080').map((gpu) => ({
+      url: `${SITE_URL}/hardware/${gpu.id}`,
+    })),
+    ...MODEL_FILES.map((modelFile) => ({
+      url: `${SITE_URL}/files/${modelFile.slug}`,
+    })),
     // Invalidated results stay reachable (noindex) for transparency but are not offered for indexing.
     ...getAllBenchmarks().filter((benchmark) => !isInvalidated(benchmark.id)).map((benchmark) => ({
       url: `${SITE_URL}/lab/benchmarks/${benchmark.id}`,

@@ -31,8 +31,12 @@ async function assertPage(path, { indexable, canonicalPath }) {
   assert.equal(robots(body).includes('noindex'), !indexable, `${path} robots policy mismatch`);
 }
 
-for (const path of ['/', '/workflows', '/workflows/06', '/workflows/07', '/workflows/17', '/workflows/23', '/workflows/24', '/workflows/28', '/workflows/39', '/guides/installation', '/guides/gpu-errors', '/tutorials/animations-with-ipadapter-and-comfyui', '/tutorials/comfyui-full-course-from-scratch', '/lab']) {
+for (const path of ['/', '/workflows', '/workflows/06', '/workflows/07', '/workflows/17', '/workflows/23', '/workflows/24', '/workflows/28', '/workflows/39', '/guides/installation', '/guides/gpu-errors', '/tutorials/animations-with-ipadapter-and-comfyui', '/tutorials/comfyui-full-course-from-scratch', '/lab', '/files', '/files/sd-xl-base-1-0-safetensors', '/hardware/rtx-4060']) {
   await assertPage(path, { indexable: true, canonicalPath: path });
+}
+for (const path of ['/', '/workflows/07', '/guides/installation', '/tutorials/animations-with-ipadapter-and-comfyui', '/hardware/rtx-4060', '/files/sd-xl-base-1-0-safetensors']) {
+  const { body } = await request(path);
+  assert(body.includes('application/ld+json'), `${path} must emit JSON-LD structured data`);
 }
 for (const path of ['/workflows?search=8GB', '/workflows?search=sdxl', '/workflows?search=16gb', '/models?query=sentence-transformers']) {
   await assertPage(path, { indexable: false, canonicalPath: path.startsWith('/workflows') ? '/workflows' : '/models' });
