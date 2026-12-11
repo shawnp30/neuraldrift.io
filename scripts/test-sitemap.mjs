@@ -10,6 +10,8 @@ import { TRACKED_MODELS } from '../lib/emergingModels.ts';
 import { getAllBenchmarks } from '../lib/benchmarks/registry.ts';
 import { isInvalidated } from '../lib/benchmarks/errata.ts';
 import { SITE_URL } from '../lib/seo.ts';
+import { COMMON_GPUS } from '../lib/hardware/gpuData.ts';
+import { MODEL_FILES } from '../lib/modelFiles.ts';
 
 console.log('--- Running NeuralDrift Sitemap Coverage Tests ---');
 
@@ -24,7 +26,7 @@ assert.equal(urls.length, new Set(urls).size, 'sitemap must not contain duplicat
 console.log('2. No duplicate URLs: PASS');
 
 const REQUIRED_PATHS = [
-  '/', '/workflows', '/guides', '/compatibility', '/hardware', '/hardware/rtx-5080',
+  '/', '/workflows', '/guides', '/compatibility', '/hardware', '/hardware/rtx-5080', '/files',
   '/gpu-guide', '/tools', '/tools/vram-calculator', '/tools/caption-generator',
   '/tutorials', '/lab', '/lab/audio', '/lab/runtimes', '/lab/research',
   '/about', '/glossary', '/privacy', '/terms', '/optimizer', '/optimizer/fix-my-pc',
@@ -53,6 +55,8 @@ for (const slug of INDEXABILITY_HOLD_GUIDES) assert(!urls.includes(`${SITE_URL}/
 for (const tutorial of TUTORIALS) assert(urls.includes(`${SITE_URL}/tutorials/${tutorial.slug}`), `missing dynamic tutorial entry ${tutorial.slug}`);
 for (const issue of NEWSLETTER_ISSUES) assert(urls.includes(`${SITE_URL}/newsletter/${issue.slug}`), `missing newsletter issue entry ${issue.slug}`);
 for (const model of TRACKED_MODELS) assert(urls.includes(`${SITE_URL}/lab/${model.slug}`), `missing tracked-model Lab entry ${model.slug}`);
+for (const gpu of COMMON_GPUS) assert(urls.includes(`${SITE_URL}/hardware/${gpu.id}`), `missing GPU compatibility entry ${gpu.id}`);
+for (const file of MODEL_FILES) assert(urls.includes(`${SITE_URL}/files/${file.slug}`), `missing model file entry ${file.slug}`);
 for (const benchmark of getAllBenchmarks()) {
   const url = `${SITE_URL}/lab/benchmarks/${benchmark.id}`;
   if (isInvalidated(benchmark.id)) assert(!urls.includes(url), `invalidated benchmark must not be in the sitemap: ${benchmark.id}`);
@@ -87,6 +91,12 @@ for (const issue of NEWSLETTER_ISSUES) {
   const entry = byUrl.get(`${SITE_URL}/newsletter/${issue.slug}`);
   assert.equal(entry.lastModified, issue.publishedAt);
   assert(/^\d{4}-\d{2}-\d{2}$/.test(issue.publishedAt), `issue ${issue.slug} publishedAt must be a real ISO date`);
+}
+for (const gpu of COMMON_GPUS) {
+  assert.equal(byUrl.get(`${SITE_URL}/hardware/${gpu.id}`)?.lastModified, undefined, `GPU page ${gpu.id} must omit lastModified`);
+}
+for (const file of MODEL_FILES) {
+  assert.equal(byUrl.get(`${SITE_URL}/files/${file.slug}`)?.lastModified, undefined, `model file page ${file.slug} must omit lastModified`);
 }
 console.log('7. Newsletter issue lastModified matches authored publishedAt: PASS');
 

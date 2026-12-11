@@ -6,6 +6,8 @@ import { EXECUTIONS, evidenceFreshness } from '@/lib/hardware/executions';
 import { pageMeta } from '@/lib/seo';
 import { CATALOG, WORKFLOW_TESTS, measuredRuns } from '@/lib/catalog';
 import { getAllEvidenceRecords } from '@/lib/hardware/evidence';
+import { COMMON_GPUS, findGpuBySlug } from '@/lib/hardware/gpuData';
+import { hardwareGpuJsonLd } from '@/lib/structuredData';
 
 export const metadata = pageMeta(
   '/hardware/rtx-5080',
@@ -30,8 +32,20 @@ export default function Rtx5080EvidencePage() {
     families[fam].push(r);
   }
 
+  const rtx5080Gpu = findGpuBySlug('rtx-5080')!;
+  const structuredData = hardwareGpuJsonLd(
+    rtx5080Gpu,
+    '/hardware/rtx-5080',
+    `Empirical execution evidence for ${coldStartCount} measured ComfyUI workflows on the NVIDIA GeForce RTX 5080 (16GB).`
+  );
+  const otherGpus = COMMON_GPUS.filter((g) => g.id !== 'rtx-5080').slice(0, 8);
+
   return (
     <div className="nd-site">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+      />
       <div className="nd-shell nd-page">
         <Link className="nd-text-link" href="/compatibility">
           ← Back to Compatibility Matrix
@@ -235,6 +249,21 @@ export default function Rtx5080EvidencePage() {
                 ))}
               </tbody>
             </table>
+          </div>
+        </section>
+
+        <section className="nd-section" style={{ marginTop: '3rem' }}>
+          <h2>Compare Other GPUs</h2>
+          <p className="nd-subtle">
+            Inspect how other NVIDIA, AMD, and Apple Silicon GPUs compare against these RTX 5080 baselines.
+          </p>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(210px, 1fr))', gap: '0.75rem', marginTop: '1rem' }}>
+            {otherGpus.map((gpu) => (
+              <Link key={gpu.id} href={`/hardware/${gpu.id}`} className="nd-card nd-card-body" style={{ textDecoration: 'none', padding: '0.85rem 1rem' }}>
+                <strong style={{ color: '#f8fafc', display: 'block' }}>{gpu.shortName}</strong>
+                <span className="nd-subtle" style={{ fontSize: '0.78rem' }}>{gpu.vramGb}GB · {gpu.arch}</span>
+              </Link>
+            ))}
           </div>
         </section>
       </div>

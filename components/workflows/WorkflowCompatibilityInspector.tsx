@@ -3,12 +3,14 @@
 // components/workflows/WorkflowCompatibilityInspector.tsx
 // Interactive GPU compatibility inspector for workflow detail pages.
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ExecutionHistory } from './ExecutionHistory';
 import Link from 'next/link';
 import { WorkflowEntry } from '@/lib/workflowsData';
 import { COMMON_GPUS } from '@/lib/hardware/gpuData';
 import { evaluateCompatibility, resolveHardwareTarget, CompatibilityResult } from '@/lib/hardware/compatibility';
+import { useSavedGpu } from '@/lib/hardware/useSavedGpu';
+import { CloudGpuFallback } from '@/components/monetization/CloudGpuFallback';
 
 interface Props {
   workflow: WorkflowEntry;
@@ -16,14 +18,27 @@ interface Props {
 }
 
 export function WorkflowCompatibilityInspector({ workflow, defaultGpuSlug = 'rtx-5080' }: Props) {
+  const { savedGpuSlug, saveGpuSlug, hydrated } = useSavedGpu(defaultGpuSlug);
   const [selectedGpuSlug, setSelectedGpuSlug] = useState<string>(defaultGpuSlug);
   const [customVram, setCustomVram] = useState<string>('');
+
+  useEffect(() => {
+    if (hydrated && !customVram) {
+      setSelectedGpuSlug(savedGpuSlug);
+    }
+  }, [hydrated, savedGpuSlug, customVram]);
 
   const target = customVram
     ? resolveHardwareTarget(null, parseInt(customVram, 10))
     : resolveHardwareTarget(selectedGpuSlug, null);
 
   const compat: CompatibilityResult | null = target ? evaluateCompatibility(workflow, target) : null;
+  const needsCloudFallback = Boolean(
+    compat &&
+      (compat.state === 'BLOCKED' ||
+        compat.state === 'TESTED_FAILURE' ||
+        (compat.documentedMinimumVram !== null && compat.selectedVramGb < compat.documentedMinimumVram))
+  );
 
   return (
     <section id="gpu-compatibility" className="nd-card nd-card-body" style={{ marginTop: '2rem', border: '1px solid #3b4d66' }}>
@@ -48,6 +63,7 @@ export function WorkflowCompatibilityInspector({ workflow, defaultGpuSlug = 'rtx
               onChange={(e) => {
                 setSelectedGpuSlug(e.target.value);
                 setCustomVram('');
+                saveGpuSlug(e.target.value);
               }}
               style={{
                 background: '#0d1522',
@@ -114,6 +130,14 @@ export function WorkflowCompatibilityInspector({ workflow, defaultGpuSlug = 'rtx
           <p style={{ margin: '0 0 1rem', color: '#cbd5e1', lineHeight: 1.6 }}>
             {compat.reason}
           </p>
+
+          {target?.gpu && (
+            <p style={{ margin: '0 0 1rem', fontSize: '0.84rem' }}>
+              <Link href={`/hardware/${target.gpu.id}`} className="nd-text-link">
+                View full {target.gpu.shortName} ({target.gpu.vramGb}GB) compatibility guide →
+              </Link>
+            </p>
+          )}
 
           {/* Evidence Grid */}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '1rem', marginTop: '1rem' }}>
@@ -207,6 +231,17 @@ export function WorkflowCompatibilityInspector({ workflow, defaultGpuSlug = 'rtx
                 ))}
               </div>
             </div>
+          )}
+
+          {needsCloudFallback && (
+            <CloudGpuFallback
+              workflowTitle={workflow.title}
+              requiredVramGb={compat.documentedMinimumVram}
+              selectedVramGb={compat.selectedVramGb}
+              measuredSeconds={compat.runtimeEvidence?.runtimeSeconds ?? null}
+              placement="workflow_compatibility_inspector"
+              compact
+            />
           )}
         </div>
       )}

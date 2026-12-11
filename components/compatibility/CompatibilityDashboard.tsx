@@ -3,24 +3,33 @@
 // components/compatibility/CompatibilityDashboard.tsx
 // Interactive GPU compatibility intelligence dashboard.
 
-import { useState, useMemo } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import { EXECUTIONS, HARDWARE_PROFILES, evidenceFreshness } from '@/lib/hardware/executions';
 import Link from 'next/link';
 import { CATALOG, workflowKind, workflowKindLabel, WORKFLOW_TESTS, PRIMARY_CATEGORIES, primaryCategory, PrimaryCategory } from '@/lib/catalog';
 import { COMMON_GPUS, findGpuBySlug } from '@/lib/hardware/gpuData';
 import { evaluateCompatibility, resolveHardwareTarget, CompatibilityResult } from '@/lib/hardware/compatibility';
+import { useSavedGpu } from '@/lib/hardware/useSavedGpu';
 import WorkflowCard from '@/components/workflows/WorkflowCard';
 import { ANALYTICS_EVENTS, trackEvent } from '@/lib/analytics';
 
 interface Props {
   initialGpuSlug?: string;
   initialVram?: string;
+  hasExplicitGpu?: boolean;
 }
 
-export function CompatibilityDashboard({ initialGpuSlug = 'rtx-5080', initialVram = '' }: Props) {
+export function CompatibilityDashboard({ initialGpuSlug = 'rtx-5080', initialVram = '', hasExplicitGpu = false }: Props) {
+  const { savedGpuSlug, saveGpuSlug, hydrated } = useSavedGpu(initialGpuSlug);
   const [selectedGpuSlug, setSelectedGpuSlug] = useState<string>(initialGpuSlug);
   const [selectedVram, setSelectedVram] = useState<string>(initialVram);
   const [activeCategory, setActiveCategory] = useState<string>('all');
+
+  useEffect(() => {
+    if (hydrated && !hasExplicitGpu && !initialVram && !selectedVram) {
+      setSelectedGpuSlug(savedGpuSlug);
+    }
+  }, [hydrated, hasExplicitGpu, initialVram, selectedVram, savedGpuSlug]);
 
   const target = useMemo(() => {
     if (selectedVram) {
@@ -172,6 +181,7 @@ export function CompatibilityDashboard({ initialGpuSlug = 'rtx-5080', initialVra
                 onChange={(e) => {
                   setSelectedGpuSlug(e.target.value);
                   setSelectedVram('');
+                  saveGpuSlug(e.target.value);
                   trackEvent(ANALYTICS_EVENTS.gpuSelectorChange, { gpu: e.target.value });
                 }}
                 style={{
@@ -225,9 +235,16 @@ export function CompatibilityDashboard({ initialGpuSlug = 'rtx-5080', initialVra
         {/* Selected Hardware Summary Breakdown */}
         {target && (
           <div style={{ marginTop: '1.5rem', paddingTop: '1.2rem', borderTop: '1px solid #28374d' }}>
-            <p style={{ margin: '0 0 0.8rem', fontSize: '0.9rem', color: '#f1f5f9' }}>
-              Compatibility verdict for <strong>{target.gpu ? target.gpu.name : `${target.vramGb}GB Dedicated VRAM`}</strong>:
-            </p>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.75rem', marginBottom: '0.8rem' }}>
+              <p style={{ margin: 0, fontSize: '0.9rem', color: '#f1f5f9' }}>
+                Compatibility verdict for <strong>{target.gpu ? target.gpu.name : `${target.vramGb}GB Dedicated VRAM`}</strong>:
+              </p>
+              {target.gpu && (
+                <Link href={`/hardware/${target.gpu.id}`} className="nd-text-link" style={{ fontSize: '0.85rem' }}>
+                  Open dedicated {target.gpu.shortName} guide →
+                </Link>
+              )}
+            </div>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '0.75rem' }}>
               <div style={{ background: '#0d1522', padding: '0.8rem', borderRadius: '6px', borderLeft: '3px solid #34d399' }}>
                 <span style={{ display: 'block', fontSize: '1.3rem', fontWeight: 700, color: '#34d399' }}>

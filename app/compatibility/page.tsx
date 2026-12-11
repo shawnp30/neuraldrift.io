@@ -20,7 +20,8 @@ export function generateMetadata({ searchParams }: Props) {
 }
 
 export default function CompatibilityPage({ searchParams }: Props) {
-  const gpuParam = typeof searchParams.gpu === 'string' ? searchParams.gpu : 'rtx-5080';
+  const hasExplicitGpu = typeof searchParams.gpu === 'string';
+  const gpuParam = hasExplicitGpu ? (searchParams.gpu as string) : 'rtx-5080';
   const vramParam = typeof searchParams.vram === 'string' ? searchParams.vram : '';
 
   return (
@@ -37,6 +38,7 @@ export default function CompatibilityPage({ searchParams }: Props) {
         <CompatibilityDashboard
           initialGpuSlug={gpuParam}
           initialVram={vramParam}
+          hasExplicitGpu={hasExplicitGpu}
         />
       </div>
     </div>

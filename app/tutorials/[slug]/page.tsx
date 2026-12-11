@@ -6,6 +6,7 @@ import { pageMeta } from "@/lib/seo";
 import { TUTORIALS } from "@/lib/tutorials";
 import { RelatedContent } from "@/components/RelatedContent";
 import { getRelatedGuides, getRelatedWorkflows } from "@/lib/relationships";
+import { tutorialJsonLd } from "@/lib/structuredData";
 
 export function generateStaticParams() {
   return TUTORIALS.map((tutorial) => ({ slug: tutorial.slug }));
@@ -27,8 +28,13 @@ export default function TutorialPage({ params }: { params: { slug: string } }) {
   }).slice(0, 3);
   const relatedGuides = getRelatedGuides(tutorial);
   const relatedWorkflows = getRelatedWorkflows(tutorial);
+  const structuredData = tutorialJsonLd(tutorial);
   return (
     <article className="nd-site">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+      />
       <div className="nd-shell nd-page">
         <Link className="nd-text-link" href="/tutorials">← All tutorials</Link>
         <header className="nd-section">

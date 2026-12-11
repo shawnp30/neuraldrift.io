@@ -41,22 +41,26 @@ export function Footer() {
           {/* Links Col 1 */}
           <div className="flex flex-col">
             <h4 className="font-[family-name:var(--font-syne)] font-[600] text-[0.75rem] tracking-[0.06em] uppercase text-[#c8ccd8] mb-4">
-              Workflows
+              Workflows &amp; Hardware
             </h4>
             <Link href="/workflows" className="block text-[0.8rem] text-[#a8b0c4] py-1.5 hover:text-[#22d3ee] transition-colors duration-200">Browse catalog</Link>
             <Link href="/compatibility" className="block text-[0.8rem] text-[#a8b0c4] py-1.5 hover:text-[#22d3ee] transition-colors duration-200">GPU compatibility</Link>
+            <Link href="/hardware" className="block text-[0.8rem] text-[#a8b0c4] py-1.5 hover:text-[#22d3ee] transition-colors duration-200">Hardware hub</Link>
             <Link href="/hardware/rtx-5080" className="block text-[0.8rem] text-[#a8b0c4] py-1.5 hover:text-[#22d3ee] transition-colors duration-200">RTX 5080 evidence</Link>
-            <Link href="/models" className="block text-[0.8rem] text-[#a8b0c4] py-1.5 hover:text-[#22d3ee] transition-colors duration-200">Model library</Link>
+            <Link href="/files" className="block text-[0.8rem] text-[#a8b0c4] py-1.5 hover:text-[#22d3ee] transition-colors duration-200">Model file paths</Link>
+            <Link href="/tools/vram-calculator" className="block text-[0.8rem] text-[#a8b0c4] py-1.5 hover:text-[#22d3ee] transition-colors duration-200">VRAM calculator</Link>
           </div>
 
           {/* Links Col 2 */}
           <div className="flex flex-col">
             <h4 className="font-[family-name:var(--font-syne)] font-[600] text-[0.75rem] tracking-[0.06em] uppercase text-[#c8ccd8] mb-4">
-              Guides
+              Guides &amp; Lab
             </h4>
             <Link href="/guides" className="block text-[0.8rem] text-[#a8b0c4] py-1.5 hover:text-[#22d3ee] transition-colors duration-200">All guides</Link>
+            <Link href="/tutorials" className="block text-[0.8rem] text-[#a8b0c4] py-1.5 hover:text-[#22d3ee] transition-colors duration-200">Video tutorials</Link>
+            <Link href="/lab" className="block text-[0.8rem] text-[#a8b0c4] py-1.5 hover:text-[#22d3ee] transition-colors duration-200">NeuralDrift Lab</Link>
             <Link href="/guides/installation" className="block text-[0.8rem] text-[#a8b0c4] py-1.5 hover:text-[#22d3ee] transition-colors duration-200">ComfyUI installation</Link>
-            <Link href="/guides/custom-nodes" className="block text-[0.8rem] text-[#a8b0c4] py-1.5 hover:text-[#22d3ee] transition-colors duration-200">Custom nodes</Link>
+            <Link href="/guides/model-folders" className="block text-[0.8rem] text-[#a8b0c4] py-1.5 hover:text-[#22d3ee] transition-colors duration-200">Model folder guide</Link>
             <Link href="https://docs.comfy.org/" target="_blank" rel="noopener noreferrer" className="block text-[0.8rem] text-[#a8b0c4] py-1.5 hover:text-[#22d3ee] transition-colors duration-200">ComfyUI docs (official)</Link>
           </div>
 
@@ -66,8 +70,10 @@ export function Footer() {
               Project
             </h4>
             <Link href="/newsletter" className="block text-[0.8rem] text-[#a8b0c4] py-1.5 hover:text-[#22d3ee] transition-colors duration-200">NeuralDrift Weekly</Link>
+            <Link href="/about" className="block text-[0.8rem] text-[#a8b0c4] py-1.5 hover:text-[#22d3ee] transition-colors duration-200">About &amp; Sponsorships</Link>
             <Link href="https://github.com/shawnp30/neuraldrift.io" target="_blank" rel="noopener noreferrer" className="block text-[0.8rem] text-[#a8b0c4] py-1.5 hover:text-[#22d3ee] transition-colors duration-200">GitHub</Link>
-            <span className="block text-[0.8rem] text-[#7a8498] py-1.5 cursor-default" title="Coming soon">Discord</span>
+            <Link href="/privacy" className="block text-[0.8rem] text-[#a8b0c4] py-1.5 hover:text-[#22d3ee] transition-colors duration-200">Privacy</Link>
+            <Link href="/terms" className="block text-[0.8rem] text-[#a8b0c4] py-1.5 hover:text-[#22d3ee] transition-colors duration-200">Terms</Link>
           </div>
         </div>
 
